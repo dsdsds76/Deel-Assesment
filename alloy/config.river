@@ -1,0 +1,47 @@
+// Scrape internal Alloy metrics
+prometheus.scrape "alloy" {
+  targets = [{"__address__" = "localhost:12345"}]
+  forward_to = [prometheus.remote_write.default.receiver]
+}
+
+// Scrape metrics from our python app (port 8000)
+prometheus.scrape "python_app" {
+  targets = [{"__address__" = "python-app:8000"}]
+  forward_to = [prometheus.remote_write.default.receiver]
+}
+
+// Forward metrics to Server 1 Prometheus
+prometheus.remote_write "default" {
+  endpoint {
+    url = "http://prometheus:9090/api/v1/write"
+  }
+}
+
+// Automatically discover Docker containers and read their logs via the mount
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+// Grab docker container metadata to label our logs
+discovery.relabel "logs" {
+  targets = discovery.docker.containers.targets
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+}
+
+// Read docker logs using alloy's loki.source.docker
+loki.source.docker "default" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.logs.output
+  forward_to = [loki.write.default.receiver]
+}
+
+// Forward logs to Server 1 Loki
+loki.write "default" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}

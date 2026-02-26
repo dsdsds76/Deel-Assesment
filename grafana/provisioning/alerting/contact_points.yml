@@ -1,0 +1,14 @@
+apiVersion: 1
+contactPoints:
+  - orgId: 1
+    name: "Email Alerts"
+    receivers:
+      - uid: "email-receiver"
+        type: email
+        settings:
+          addresses: "alerts@alerts.com"
+
+policies:
+  - orgId: 1
+    receiver: "Email Alerts"
+    group_by: ['alertname']
