@@ -5,19 +5,19 @@ This diagram visualizes the two-server architecture, depicting how the applicati
 ```mermaid
 flowchart TB
     %% Definitions
-    subgraph Server 2 [Server 2 / App Node]
+    subgraph S2 [Server 2 / App Node]
         direction TB
-        App[Python Application<br/><i>:8000</i>]
-        Alloy[Grafana Alloy<br/><i>Telemetry Collector Agent</i>]
+        App[Python Application<br/>:8000]
+        Alloy[Grafana Alloy<br/>Telemetry Collector Agent]
         Docker_S2[(Docker Socket<br/>/var/run/docker.sock)]
     end
 
-    subgraph Server 1 [Server 1 / Observability Stack]
+    subgraph S1 [Server 1 / Observability Stack]
         direction TB
-        Grafana[Grafana UI<br/><i>:3000</i>]
-        Prometheus[(Prometheus TSDB<br/><i>:9090</i>)]
-        Loki[(Grafana Loki DB<br/><i>:3100</i>)]
-        cAdvisor[cAdvisor<br/><i>Container Exporter</i>]
+        Grafana[Grafana UI<br/>:3000]
+        Prometheus[(Prometheus TSDB<br/>:9090)]
+        Loki[(Grafana Loki DB<br/>:3100)]
+        cAdvisor[cAdvisor<br/>Container Exporter]
         Docker_S1[(Docker Socket)]
     end
 
@@ -43,7 +43,7 @@ flowchart TB
     classDef dbBox fill:#0288d1,stroke:#01579b,stroke-width:2px,color:#fff;
     classDef dockerBox fill:#263238,stroke:#00bcd4,stroke-width:2px,color:#fff;
     
-    class Server 1,Server 2 serverBox;
+    class S1,S2 serverBox;
     class App appBox;
     class Alloy,Grafana,cAdvisor toolBox;
     class Prometheus,Loki dbBox;
